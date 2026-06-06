@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_00494c17520cd3c95ca21d9627fee383 {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+    <script src="https://cdn.jsdelivr.net/npm/leaflet-ant-path@1.1.2/dist/leaflet-ant-path.min.js"></script>
+</head>
+<body>
+    
+    
+     <div style="position: fixed; 
+                 bottom: 50px; left: 50px; width: auto; height: auto; 
+                 border:2px solid grey; z-index:9999; font-size:14px;
+                 background-color:white; opacity: 0.9; padding: 10px; border-radius: 5px;">
+     <b>Предиктивная логистика (Прогноз заполнения)</b><br>
+     <i class="fa fa-circle" style="color:green"></i> &lt;40% (Мало мусора)<br>
+     <i class="fa fa-circle" style="color:orange"></i> 40-80% (Средний уровень)<br>
+     <i class="fa fa-circle" style="color:red"></i> &gt;80% (Критический уровень)<br>
+     <span style="color:green; font-weight:bold;">—</span> Оптимальный маршрут упреждающего вывоза<br>
+     <i>Крупные круги с черной обводкой — вывезенные контейнеры</i>
+     </div>
+     
+    
+            <div class="folium-map" id="map_00494c17520cd3c95ca21d9627fee383" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_00494c17520cd3c95ca21d9627fee383 = L.map(
+                "map_00494c17520cd3c95ca21d9627fee383",
+                {
+                    center: [55.726711677161255, 37.57366720960815],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 14,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_23214a30bbae47a142391adcd5fb3bfd = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_23214a30bbae47a142391adcd5fb3bfd.addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+            var circle_marker_749addfdf888e8f75728d7174911f65b = L.circleMarker(
+                [55.72310890415966, 37.5975357153205],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_e962fabfbb5aa269a0d47e19f6d12ba1 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_eeba4e7262dcf89c2e6d3d3a646ee69b = $(`<div id="html_eeba4e7262dcf89c2e6d3d3a646ee69b" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_001<br>Реальный уровень: 76.4%<br>Вывоз: Да</div>`)[0];
+                popup_e962fabfbb5aa269a0d47e19f6d12ba1.setContent(html_eeba4e7262dcf89c2e6d3d3a646ee69b);
+            
+        
+
+        circle_marker_749addfdf888e8f75728d7174911f65b.bindPopup(popup_e962fabfbb5aa269a0d47e19f6d12ba1)
+        ;
+
+        
+    
+    
+            var circle_marker_761516c2c17e3d61839f1b2c49787ef5 = L.circleMarker(
+                [55.73728918500954, 37.579842507897325],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_f8933994fbce5dc0730040c7886dbd39 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_be783b815fecb1267ded39cce6083a6c = $(`<div id="html_be783b815fecb1267ded39cce6083a6c" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_002<br>Реальный уровень: 72.9%<br>Вывоз: Да</div>`)[0];
+                popup_f8933994fbce5dc0730040c7886dbd39.setContent(html_be783b815fecb1267ded39cce6083a6c);
+            
+        
+
+        circle_marker_761516c2c17e3d61839f1b2c49787ef5.bindPopup(popup_f8933994fbce5dc0730040c7886dbd39)
+        ;
+
+        
+    
+    
+            var circle_marker_07f4fa4b2b3f1af43167a273f8c19553 = L.circleMarker(
+                [55.71545980821177, 37.55290418060841],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_314dae81d42cfa38b48769e814667951 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_3fa3de1b652e89505fb7bbbcb0a5b5cd = $(`<div id="html_3fa3de1b652e89505fb7bbbcb0a5b5cd" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_003<br>Реальный уровень: 71.9%<br>Вывоз: Да</div>`)[0];
+                popup_314dae81d42cfa38b48769e814667951.setContent(html_3fa3de1b652e89505fb7bbbcb0a5b5cd);
+            
+        
+
+        circle_marker_07f4fa4b2b3f1af43167a273f8c19553.bindPopup(popup_314dae81d42cfa38b48769e814667951)
+        ;
+
+        
+    
+    
+            var circle_marker_7267c72d608e08695b4aaf2ceb70f99a = L.circleMarker(
+                [55.72167980138987, 37.5571433408961],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_90135f54f1a12cadb58c29138b78b686 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_98867e305ec72cc1cd2385ae65d533bc = $(`<div id="html_98867e305ec72cc1cd2385ae65d533bc" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_004<br>Реальный уровень: 69.8%<br>Вывоз: Да</div>`)[0];
+                popup_90135f54f1a12cadb58c29138b78b686.setContent(html_98867e305ec72cc1cd2385ae65d533bc);
+            
+        
+
+        circle_marker_7267c72d608e08695b4aaf2ceb70f99a.bindPopup(popup_90135f54f1a12cadb58c29138b78b686)
+        ;
+
+        
+    
+    
+            var circle_marker_6414fd88a2b7dbb7345ada2cf1c25444 = L.circleMarker(
+                [55.710720457300354, 37.5984954926081],
+                {"bubblingMouseEvents": true, "color": "orange", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.4, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5, "stroke": true, "weight": 1}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_7ef88af44a2a7f6ba9f5c83cdf236fa2 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_33b879e64998251e65eaf5dd74827fad = $(`<div id="html_33b879e64998251e65eaf5dd74827fad" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_005<br>Реальный уровень: 69.7%<br>Вывоз: Нет</div>`)[0];
+                popup_7ef88af44a2a7f6ba9f5c83cdf236fa2.setContent(html_33b879e64998251e65eaf5dd74827fad);
+            
+        
+
+        circle_marker_6414fd88a2b7dbb7345ada2cf1c25444.bindPopup(popup_7ef88af44a2a7f6ba9f5c83cdf236fa2)
+        ;
+
+        
+    
+    
+            var circle_marker_f7712fc4e29d6027a791e654bd0e2550 = L.circleMarker(
+                [55.742849344815546, 37.55003893829205],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_7e07fac73873240f9b23386d3328bece = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_f93365421c327a477a078632ab16fc70 = $(`<div id="html_f93365421c327a477a078632ab16fc70" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_006<br>Реальный уровень: 72.2%<br>Вывоз: Да</div>`)[0];
+                popup_7e07fac73873240f9b23386d3328bece.setContent(html_f93365421c327a477a078632ab16fc70);
+            
+        
+
+        circle_marker_f7712fc4e29d6027a791e654bd0e2550.bindPopup(popup_7e07fac73873240f9b23386d3328bece)
+        ;
+
+        
+    
+    
+            var circle_marker_d91a1fcfd8d9dc7f9f89f0889a6d44e5 = L.circleMarker(
+                [55.71641915784487, 37.565212112147975],
+                {"bubblingMouseEvents": true, "color": "orange", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.4, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5, "stroke": true, "weight": 1}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_3aefe5fd60f57173bd324b5185016b64 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_81423d9805740bcb8453b810c0365d7b = $(`<div id="html_81423d9805740bcb8453b810c0365d7b" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_007<br>Реальный уровень: 69.6%<br>Вывоз: Нет</div>`)[0];
+                popup_3aefe5fd60f57173bd324b5185016b64.setContent(html_81423d9805740bcb8453b810c0365d7b);
+            
+        
+
+        circle_marker_d91a1fcfd8d9dc7f9f89f0889a6d44e5.bindPopup(popup_3aefe5fd60f57173bd324b5185016b64)
+        ;
+
+        
+    
+    
+            var circle_marker_a7b7b508857711336a40ae0c36b86cff = L.circleMarker(
+                [55.71024732068269, 37.55115312125207],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_62d06190aabb84a6e8476e456dbf61e3 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_a57d40fcb9fdfe4abbdc73c03491999e = $(`<div id="html_a57d40fcb9fdfe4abbdc73c03491999e" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_008<br>Реальный уровень: 74.9%<br>Вывоз: Да</div>`)[0];
+                popup_62d06190aabb84a6e8476e456dbf61e3.setContent(html_a57d40fcb9fdfe4abbdc73c03491999e);
+            
+        
+
+        circle_marker_a7b7b508857711336a40ae0c36b86cff.bindPopup(popup_62d06190aabb84a6e8476e456dbf61e3)
+        ;
+
+        
+    
+    
+            var circle_marker_f49d6580086ecd82073e20de6cf1bd51 = L.circleMarker(
+                [55.73141485131528, 37.5569746930326],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_18777142a654204688ada2f07612d58f = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_f5c5ac3f01bcb2aaa8adf026c36b61dd = $(`<div id="html_f5c5ac3f01bcb2aaa8adf026c36b61dd" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_009<br>Реальный уровень: 71.5%<br>Вывоз: Да</div>`)[0];
+                popup_18777142a654204688ada2f07612d58f.setContent(html_f5c5ac3f01bcb2aaa8adf026c36b61dd);
+            
+        
+
+        circle_marker_f49d6580086ecd82073e20de6cf1bd51.bindPopup(popup_18777142a654204688ada2f07612d58f)
+        ;
+
+        
+    
+    
+            var circle_marker_71c529653f24a47fb9af2d9214b08592 = L.circleMarker(
+                [55.74408144315945, 37.56163856702151],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_12e0889020af1e0e961d7ff6a6d5e20f = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_4fdf5ffb05a56e34f6c698a1a703a1f4 = $(`<div id="html_4fdf5ffb05a56e34f6c698a1a703a1f4" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_010<br>Реальный уровень: 74.4%<br>Вывоз: Да</div>`)[0];
+                popup_12e0889020af1e0e961d7ff6a6d5e20f.setContent(html_4fdf5ffb05a56e34f6c698a1a703a1f4);
+            
+        
+
+        circle_marker_71c529653f24a47fb9af2d9214b08592.bindPopup(popup_12e0889020af1e0e961d7ff6a6d5e20f)
+        ;
+
+        
+    
+    
+            var circle_marker_b4bee9b9d1a9815b66c78070c423e3c2 = L.circleMarker(
+                [55.73748115864876, 37.55998368910792],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_30d86499f4cfabb06b5c08846334800e = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_5120916a6b9f5c7efb7bb86641efd43b = $(`<div id="html_5120916a6b9f5c7efb7bb86641efd43b" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_011<br>Реальный уровень: 76.5%<br>Вывоз: Да</div>`)[0];
+                popup_30d86499f4cfabb06b5c08846334800e.setContent(html_5120916a6b9f5c7efb7bb86641efd43b);
+            
+        
+
+        circle_marker_b4bee9b9d1a9815b66c78070c423e3c2.bindPopup(popup_30d86499f4cfabb06b5c08846334800e)
+        ;
+
+        
+    
+    
+            var circle_marker_5ef8c6f8e534ea9019bdfb0249e4ef2d = L.circleMarker(
+                [55.74441308100324, 37.5733381446624],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_ca403f0bb4ab5a1aa8ab26bd6ea74a23 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_4ba144be3996b12d7a4cd7252d7b4cfd = $(`<div id="html_4ba144be3996b12d7a4cd7252d7b4cfd" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_012<br>Реальный уровень: 71.4%<br>Вывоз: Да</div>`)[0];
+                popup_ca403f0bb4ab5a1aa8ab26bd6ea74a23.setContent(html_4ba144be3996b12d7a4cd7252d7b4cfd);
+            
+        
+
+        circle_marker_5ef8c6f8e534ea9019bdfb0249e4ef2d.bindPopup(popup_ca403f0bb4ab5a1aa8ab26bd6ea74a23)
+        ;
+
+        
+    
+    
+            var circle_marker_6f9773f57c803f59af012cbefc6b124d = L.circleMarker(
+                [55.73126406981655, 37.55852620618436],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_a2fc88f742f09c0b0fa149a4aef53cc9 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_65b788dd42ea11807a1fba86869cde40 = $(`<div id="html_65b788dd42ea11807a1fba86869cde40" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_013<br>Реальный уровень: 72.0%<br>Вывоз: Да</div>`)[0];
+                popup_a2fc88f742f09c0b0fa149a4aef53cc9.setContent(html_65b788dd42ea11807a1fba86869cde40);
+            
+        
+
+        circle_marker_6f9773f57c803f59af012cbefc6b124d.bindPopup(popup_a2fc88f742f09c0b0fa149a4aef53cc9)
+        ;
+
+        
+    
+    
+            var circle_marker_353c3f4a897a32b3d9d41dd78025fa24 = L.circleMarker(
+                [55.7104642736406, 37.597110087784245],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_3f5843548fe3939fec7834deff8f9cf4 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_28b372a89ca4a4bd04da9cc7e71135ac = $(`<div id="html_28b372a89ca4a4bd04da9cc7e71135ac" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_014<br>Реальный уровень: 73.1%<br>Вывоз: Да</div>`)[0];
+                popup_3f5843548fe3939fec7834deff8f9cf4.setContent(html_28b372a89ca4a4bd04da9cc7e71135ac);
+            
+        
+
+        circle_marker_353c3f4a897a32b3d9d41dd78025fa24.bindPopup(popup_3f5843548fe3939fec7834deff8f9cf4)
+        ;
+
+        
+    
+    
+            var circle_marker_f3482c58f25407367ae611e0ddd05f1f = L.circleMarker(
+                [55.73829390718407, 37.56523068845867],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_d28f8c627d972a7ddb78e66c7944023d = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_9aadf645158c54fbd635e6ae3c0dfcb4 = $(`<div id="html_9aadf645158c54fbd635e6ae3c0dfcb4" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_015<br>Реальный уровень: 75.9%<br>Вывоз: Да</div>`)[0];
+                popup_d28f8c627d972a7ddb78e66c7944023d.setContent(html_9aadf645158c54fbd635e6ae3c0dfcb4);
+            
+        
+
+        circle_marker_f3482c58f25407367ae611e0ddd05f1f.bindPopup(popup_d28f8c627d972a7ddb78e66c7944023d)
+        ;
+
+        
+    
+    
+            var circle_marker_06ba31957fe367cd48c3fe58c7e16d00 = L.circleMarker(
+                [55.71808128389677, 37.5620512733013],
+                {"bubblingMouseEvents": true, "color": "orange", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.4, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5, "stroke": true, "weight": 1}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_711c6757868615c5274719eb9f887c87 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_378c6524a3393e1670e5567a2ded654e = $(`<div id="html_378c6524a3393e1670e5567a2ded654e" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_016<br>Реальный уровень: 65.1%<br>Вывоз: Нет</div>`)[0];
+                popup_711c6757868615c5274719eb9f887c87.setContent(html_378c6524a3393e1670e5567a2ded654e);
+            
+        
+
+        circle_marker_06ba31957fe367cd48c3fe58c7e16d00.bindPopup(popup_711c6757868615c5274719eb9f887c87)
+        ;
+
+        
+    
+    
+            var circle_marker_1716b36691f57408339c9f191be4986a = L.circleMarker(
+                [55.71427133821957, 37.57475884550556],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_f87dd0c7f1bde38b3b7e22ff3df3b95d = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_5cb835399ab7f6a044261f0a5f2ca111 = $(`<div id="html_5cb835399ab7f6a044261f0a5f2ca111" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_017<br>Реальный уровень: 71.2%<br>Вывоз: Да</div>`)[0];
+                popup_f87dd0c7f1bde38b3b7e22ff3df3b95d.setContent(html_5cb835399ab7f6a044261f0a5f2ca111);
+            
+        
+
+        circle_marker_1716b36691f57408339c9f191be4986a.bindPopup(popup_f87dd0c7f1bde38b3b7e22ff3df3b95d)
+        ;
+
+        
+    
+    
+            var circle_marker_60afe87dea2fd8f35ed7598d3cf65891 = L.circleMarker(
+                [55.716067762872775, 37.56955303037866],
+                {"bubblingMouseEvents": true, "color": "orange", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.4, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5, "stroke": true, "weight": 1}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_956491f7d24c9996e78646c60ea75748 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_2ae4a7d8d56f76c6d0a88ccc773a3e8c = $(`<div id="html_2ae4a7d8d56f76c6d0a88ccc773a3e8c" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_018<br>Реальный уровень: 63.9%<br>Вывоз: Нет</div>`)[0];
+                popup_956491f7d24c9996e78646c60ea75748.setContent(html_2ae4a7d8d56f76c6d0a88ccc773a3e8c);
+            
+        
+
+        circle_marker_60afe87dea2fd8f35ed7598d3cf65891.bindPopup(popup_956491f7d24c9996e78646c60ea75748)
+        ;
+
+        
+    
+    
+            var circle_marker_4a1e7f9ce3ebe56ba8fddd892258316c = L.circleMarker(
+                [55.73318827995239, 37.56558555380447],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_24a37ef345e1f909c20220e29eecad4c = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_fa1a70752ccc63c8391f91b4fda71e11 = $(`<div id="html_fa1a70752ccc63c8391f91b4fda71e11" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_019<br>Реальный уровень: 76.6%<br>Вывоз: Да</div>`)[0];
+                popup_24a37ef345e1f909c20220e29eecad4c.setContent(html_fa1a70752ccc63c8391f91b4fda71e11);
+            
+        
+
+        circle_marker_4a1e7f9ce3ebe56ba8fddd892258316c.bindPopup(popup_24a37ef345e1f909c20220e29eecad4c)
+        ;
+
+        
+    
+    
+            var circle_marker_4449e3e0ba2f2d6cad9f53a927e911ed = L.circleMarker(
+                [55.717277958200384, 37.578385016391],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_a34ee0957ca13d7b050fa35d32475ca0 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_f191f41cb44d0cc3453d6bba93eafdff = $(`<div id="html_f191f41cb44d0cc3453d6bba93eafdff" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_020<br>Реальный уровень: 72.6%<br>Вывоз: Да</div>`)[0];
+                popup_a34ee0957ca13d7b050fa35d32475ca0.setContent(html_f191f41cb44d0cc3453d6bba93eafdff);
+            
+        
+
+        circle_marker_4449e3e0ba2f2d6cad9f53a927e911ed.bindPopup(popup_a34ee0957ca13d7b050fa35d32475ca0)
+        ;
+
+        
+    
+    
+            var circle_marker_bba1c66313f83825722b0a5744e7fad6 = L.circleMarker(
+                [55.74393546197176, 37.58875664116805],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_d15263afb8aafcf92373c4dd63b6d448 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_567206be288865ac0e7795c171fc51af = $(`<div id="html_567206be288865ac0e7795c171fc51af" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_021<br>Реальный уровень: 70.2%<br>Вывоз: Да</div>`)[0];
+                popup_d15263afb8aafcf92373c4dd63b6d448.setContent(html_567206be288865ac0e7795c171fc51af);
+            
+        
+
+        circle_marker_bba1c66313f83825722b0a5744e7fad6.bindPopup(popup_d15263afb8aafcf92373c4dd63b6d448)
+        ;
+
+        
+    
+    
+            var circle_marker_c4896d8cf720a5c78a7b0c1b3a147e4d = L.circleMarker(
+                [55.72383025826007, 37.59633294328969],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_85ef6f9ab7f5df9f8a42320d80270003 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_08ae85115fd0fc0b3f2c0dde349aebcf = $(`<div id="html_08ae85115fd0fc0b3f2c0dde349aebcf" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_022<br>Реальный уровень: 69.7%<br>Вывоз: Да</div>`)[0];
+                popup_85ef6f9ab7f5df9f8a42320d80270003.setContent(html_08ae85115fd0fc0b3f2c0dde349aebcf);
+            
+        
+
+        circle_marker_c4896d8cf720a5c78a7b0c1b3a147e4d.bindPopup(popup_85ef6f9ab7f5df9f8a42320d80270003)
+        ;
+
+        
+    
+    
+            var circle_marker_6a47f64f7a82f078217bf3e971c4fc9c = L.circleMarker(
+                [55.742265598225806, 37.55442462510259],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_81964c7377a5139533b6a9ee6bf3854e = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_be1ad355e78ca506324f097f1eb5c802 = $(`<div id="html_be1ad355e78ca506324f097f1eb5c802" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_023<br>Реальный уровень: 74.5%<br>Вывоз: Да</div>`)[0];
+                popup_81964c7377a5139533b6a9ee6bf3854e.setContent(html_be1ad355e78ca506324f097f1eb5c802);
+            
+        
+
+        circle_marker_6a47f64f7a82f078217bf3e971c4fc9c.bindPopup(popup_81964c7377a5139533b6a9ee6bf3854e)
+        ;
+
+        
+    
+    
+            var circle_marker_a689eeb62ec29c26e8c985a165ad29fe = L.circleMarker(
+                [55.7282291991009, 37.59805860121747],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_e4ae9a540ba57a09f08f7590594de74c = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_4dada51e3f3f2f5bde6164dd8a6de20f = $(`<div id="html_4dada51e3f3f2f5bde6164dd8a6de20f" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_024<br>Реальный уровень: 71.5%<br>Вывоз: Да</div>`)[0];
+                popup_e4ae9a540ba57a09f08f7590594de74c.setContent(html_4dada51e3f3f2f5bde6164dd8a6de20f);
+            
+        
+
+        circle_marker_a689eeb62ec29c26e8c985a165ad29fe.bindPopup(popup_e4ae9a540ba57a09f08f7590594de74c)
+        ;
+
+        
+    
+    
+            var circle_marker_58ee943b1f63826c9f6ccca7d9e42877 = L.circleMarker(
+                [55.72360370513913, 37.563567451588696],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_e9eaf57d922c0b3ba5f4e0a8a3c82a8b = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_63c38adaed767f063aff0a67c73f2bf5 = $(`<div id="html_63c38adaed767f063aff0a67c73f2bf5" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_025<br>Реальный уровень: 75.1%<br>Вывоз: Да</div>`)[0];
+                popup_e9eaf57d922c0b3ba5f4e0a8a3c82a8b.setContent(html_63c38adaed767f063aff0a67c73f2bf5);
+            
+        
+
+        circle_marker_58ee943b1f63826c9f6ccca7d9e42877.bindPopup(popup_e9eaf57d922c0b3ba5f4e0a8a3c82a8b)
+        ;
+
+        
+    
+    
+            var circle_marker_6037b828bfa3a655348dd52c0b6f8dd6 = L.circleMarker(
+                [55.73053629079824, 37.59826276536321],
+                {"bubblingMouseEvents": true, "color": "orange", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.4, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5, "stroke": true, "weight": 1}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_8b922ba701dd84901209ca86059b0487 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_73345379e4510810e154f50598893286 = $(`<div id="html_73345379e4510810e154f50598893286" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_026<br>Реальный уровень: 69.7%<br>Вывоз: Нет</div>`)[0];
+                popup_8b922ba701dd84901209ca86059b0487.setContent(html_73345379e4510810e154f50598893286);
+            
+        
+
+        circle_marker_6037b828bfa3a655348dd52c0b6f8dd6.bindPopup(popup_8b922ba701dd84901209ca86059b0487)
+        ;
+
+        
+    
+    
+            var circle_marker_b6007f71968783ff0947cf72389996ec = L.circleMarker(
+                [55.72899436291054, 37.55704621124874],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_11cc47843096f7008ebf8b2cf125d6b5 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_4f9fd52dd4f46d69239ca7b93c2fd01b = $(`<div id="html_4f9fd52dd4f46d69239ca7b93c2fd01b" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_027<br>Реальный уровень: 74.9%<br>Вывоз: Да</div>`)[0];
+                popup_11cc47843096f7008ebf8b2cf125d6b5.setContent(html_4f9fd52dd4f46d69239ca7b93c2fd01b);
+            
+        
+
+        circle_marker_b6007f71968783ff0947cf72389996ec.bindPopup(popup_11cc47843096f7008ebf8b2cf125d6b5)
+        ;
+
+        
+    
+    
+            var circle_marker_130434b0d25a6158efe325b8156bb865 = L.circleMarker(
+                [55.7157843428672, 37.55078182033706],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_034176ac135a3712c0c216691f41eb1a = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_6cae30b887856bda87341cb41901e459 = $(`<div id="html_6cae30b887856bda87341cb41901e459" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_028<br>Реальный уровень: 72.5%<br>Вывоз: Да</div>`)[0];
+                popup_034176ac135a3712c0c216691f41eb1a.setContent(html_6cae30b887856bda87341cb41901e459);
+            
+        
+
+        circle_marker_130434b0d25a6158efe325b8156bb865.bindPopup(popup_034176ac135a3712c0c216691f41eb1a)
+        ;
+
+        
+    
+    
+            var circle_marker_bf5285c98c36a4883c07fceb1e346ee7 = L.circleMarker(
+                [55.73702856692538, 37.55993578407671],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_be52983454b46050dbd147fa48638cfe = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_c36a05c6ad93a102a4ab228d61393681 = $(`<div id="html_c36a05c6ad93a102a4ab228d61393681" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_029<br>Реальный уровень: 71.6%<br>Вывоз: Да</div>`)[0];
+                popup_be52983454b46050dbd147fa48638cfe.setContent(html_c36a05c6ad93a102a4ab228d61393681);
+            
+        
+
+        circle_marker_bf5285c98c36a4883c07fceb1e346ee7.bindPopup(popup_be52983454b46050dbd147fa48638cfe)
+        ;
+
+        
+    
+    
+            var circle_marker_a10bd36757c75b01d379fff88f49d1ee = L.circleMarker(
+                [55.71049279379503, 37.55994212020444],
+                {"bubblingMouseEvents": true, "color": "orange", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.4, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5, "stroke": true, "weight": 1}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_7a678be5f6e3cc3107a20e2255aee8b8 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_c8481998295a017b02eae2b20353f201 = $(`<div id="html_c8481998295a017b02eae2b20353f201" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_030<br>Реальный уровень: 68.8%<br>Вывоз: Нет</div>`)[0];
+                popup_7a678be5f6e3cc3107a20e2255aee8b8.setContent(html_c8481998295a017b02eae2b20353f201);
+            
+        
+
+        circle_marker_a10bd36757c75b01d379fff88f49d1ee.bindPopup(popup_7a678be5f6e3cc3107a20e2255aee8b8)
+        ;
+
+        
+    
+    
+            var circle_marker_ce48d08b7b5a493e0131ca81d3f49a5e = L.circleMarker(
+                [55.73551525088144, 37.5885635173343],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_bd9ee33b77cc221dcdcdc7a7f32c3514 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_92b772e7169989775875cc6ebb9846b6 = $(`<div id="html_92b772e7169989775875cc6ebb9846b6" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_031<br>Реальный уровень: 69.7%<br>Вывоз: Да</div>`)[0];
+                popup_bd9ee33b77cc221dcdcdc7a7f32c3514.setContent(html_92b772e7169989775875cc6ebb9846b6);
+            
+        
+
+        circle_marker_ce48d08b7b5a493e0131ca81d3f49a5e.bindPopup(popup_bd9ee33b77cc221dcdcdc7a7f32c3514)
+        ;
+
+        
+    
+    
+            var circle_marker_ca5fc10e3dd3412d7b2f1112ca531373 = L.circleMarker(
+                [55.74242053074797, 37.58255385127509],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_6c6b98bf29408a84c55d2c894a013b52 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_4d79f621ac28a8697e9e49fd1d965f16 = $(`<div id="html_4d79f621ac28a8697e9e49fd1d965f16" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_032<br>Реальный уровень: 70.2%<br>Вывоз: Да</div>`)[0];
+                popup_6c6b98bf29408a84c55d2c894a013b52.setContent(html_4d79f621ac28a8697e9e49fd1d965f16);
+            
+        
+
+        circle_marker_ca5fc10e3dd3412d7b2f1112ca531373.bindPopup(popup_6c6b98bf29408a84c55d2c894a013b52)
+        ;
+
+        
+    
+    
+            var circle_marker_bbbec2e9827b9ec0b3e00fcac16041a6 = L.circleMarker(
+                [55.74020861990565, 37.58116490634138],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_431906bf48167a7f5b95205f3c51dacf = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_403e9efdbea974ef9813bc56d02b84d1 = $(`<div id="html_403e9efdbea974ef9813bc56d02b84d1" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_033<br>Реальный уровень: 73.0%<br>Вывоз: Да</div>`)[0];
+                popup_431906bf48167a7f5b95205f3c51dacf.setContent(html_403e9efdbea974ef9813bc56d02b84d1);
+            
+        
+
+        circle_marker_bbbec2e9827b9ec0b3e00fcac16041a6.bindPopup(popup_431906bf48167a7f5b95205f3c51dacf)
+        ;
+
+        
+    
+    
+            var circle_marker_be852d3f5266503a3cd7eb07fd6a2158 = L.circleMarker(
+                [55.71333935407716, 37.56854091260991],
+                {"bubblingMouseEvents": true, "color": "orange", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.4, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5, "stroke": true, "weight": 1}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_90f9de1abbfd34d380ab21800b7d6bcf = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_15aa142f05272f3d6bc4fe2f5b3b32d3 = $(`<div id="html_15aa142f05272f3d6bc4fe2f5b3b32d3" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_034<br>Реальный уровень: 69.4%<br>Вывоз: Нет</div>`)[0];
+                popup_90f9de1abbfd34d380ab21800b7d6bcf.setContent(html_15aa142f05272f3d6bc4fe2f5b3b32d3);
+            
+        
+
+        circle_marker_be852d3f5266503a3cd7eb07fd6a2158.bindPopup(popup_90f9de1abbfd34d380ab21800b7d6bcf)
+        ;
+
+        
+    
+    
+            var circle_marker_197aed40420b6357acd5e12bf0a7a8c1 = L.circleMarker(
+                [55.72138141627094, 37.5864803089169],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_859f30affd25c0ae6cf430ba29fee1b8 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_349f2a83a26b2cd6267aef7a2fe6cac1 = $(`<div id="html_349f2a83a26b2cd6267aef7a2fe6cac1" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_035<br>Реальный уровень: 71.7%<br>Вывоз: Да</div>`)[0];
+                popup_859f30affd25c0ae6cf430ba29fee1b8.setContent(html_349f2a83a26b2cd6267aef7a2fe6cac1);
+            
+        
+
+        circle_marker_197aed40420b6357acd5e12bf0a7a8c1.bindPopup(popup_859f30affd25c0ae6cf430ba29fee1b8)
+        ;
+
+        
+    
+    
+            var circle_marker_6c526ea67003d54c1b53d0436c1a33a0 = L.circleMarker(
+                [55.71961526275465, 37.57806217129239],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_76f1ca27ea0f72611884fc5583eb23e2 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_5a4a0738d46f0274086b06cc6712916d = $(`<div id="html_5a4a0738d46f0274086b06cc6712916d" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_036<br>Реальный уровень: 72.1%<br>Вывоз: Да</div>`)[0];
+                popup_76f1ca27ea0f72611884fc5583eb23e2.setContent(html_5a4a0738d46f0274086b06cc6712916d);
+            
+        
+
+        circle_marker_6c526ea67003d54c1b53d0436c1a33a0.bindPopup(popup_76f1ca27ea0f72611884fc5583eb23e2)
+        ;
+
+        
+    
+    
+            var circle_marker_abc9e3e4f562d1bb95bd73d0aab1d3d2 = L.circleMarker(
+                [55.71418579860784, 37.58566223936115],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_60945316eebe53eb185eb4194a9d3a24 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_3a118ccbcc607394e2cf2f42b7f21add = $(`<div id="html_3a118ccbcc607394e2cf2f42b7f21add" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_037<br>Реальный уровень: 73.6%<br>Вывоз: Да</div>`)[0];
+                popup_60945316eebe53eb185eb4194a9d3a24.setContent(html_3a118ccbcc607394e2cf2f42b7f21add);
+            
+        
+
+        circle_marker_abc9e3e4f562d1bb95bd73d0aab1d3d2.bindPopup(popup_60945316eebe53eb185eb4194a9d3a24)
+        ;
+
+        
+    
+    
+            var circle_marker_a5bf2b12546e6b1f886bc966613500d1 = L.circleMarker(
+                [55.73526053324077, 37.56179924598744],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_6f5fd3df73d6e5e902ce2690a444f839 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_5fce97ec17dc2d302589850a231faf71 = $(`<div id="html_5fce97ec17dc2d302589850a231faf71" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_038<br>Реальный уровень: 74.6%<br>Вывоз: Да</div>`)[0];
+                popup_6f5fd3df73d6e5e902ce2690a444f839.setContent(html_5fce97ec17dc2d302589850a231faf71);
+            
+        
+
+        circle_marker_a5bf2b12546e6b1f886bc966613500d1.bindPopup(popup_6f5fd3df73d6e5e902ce2690a444f839)
+        ;
+
+        
+    
+    
+            var circle_marker_9c70512e168bb6654b9936e47d8f6519 = L.circleMarker(
+                [55.72728284587275, 37.5761366414691],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_2dd0603980bfcf93453a3667dd217dbe = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_7a839b3103f21c57ca62915630125e23 = $(`<div id="html_7a839b3103f21c57ca62915630125e23" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_039<br>Реальный уровень: 67.7%<br>Вывоз: Да</div>`)[0];
+                popup_2dd0603980bfcf93453a3667dd217dbe.setContent(html_7a839b3103f21c57ca62915630125e23);
+            
+        
+
+        circle_marker_9c70512e168bb6654b9936e47d8f6519.bindPopup(popup_2dd0603980bfcf93453a3667dd217dbe)
+        ;
+
+        
+    
+    
+            var circle_marker_6bd0b45c262391ce1450c598343edab5 = L.circleMarker(
+                [55.713881178728414, 37.57196682509328],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_354e38fe8f670e2d88d836dbda77db0e = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_538d6569f983e7600cec044ccd7679c4 = $(`<div id="html_538d6569f983e7600cec044ccd7679c4" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_040<br>Реальный уровень: 74.8%<br>Вывоз: Да</div>`)[0];
+                popup_354e38fe8f670e2d88d836dbda77db0e.setContent(html_538d6569f983e7600cec044ccd7679c4);
+            
+        
+
+        circle_marker_6bd0b45c262391ce1450c598343edab5.bindPopup(popup_354e38fe8f670e2d88d836dbda77db0e)
+        ;
+
+        
+    
+    
+            var circle_marker_a9ae20926c5a2d58eeb84e2920a3f7de = L.circleMarker(
+                [55.71110002149904, 37.58182052056319],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_4d9151b158ecd136af40a31b7bad21d5 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_a04a114d9f1b6b8dcdb1e782de663f79 = $(`<div id="html_a04a114d9f1b6b8dcdb1e782de663f79" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_041<br>Реальный уровень: 71.3%<br>Вывоз: Да</div>`)[0];
+                popup_4d9151b158ecd136af40a31b7bad21d5.setContent(html_a04a114d9f1b6b8dcdb1e782de663f79);
+            
+        
+
+        circle_marker_a9ae20926c5a2d58eeb84e2920a3f7de.bindPopup(popup_4d9151b158ecd136af40a31b7bad21d5)
+        ;
+
+        
+    
+    
+            var circle_marker_ae9dcc695460f2e3c81058f66b7652b5 = L.circleMarker(
+                [55.72971464501917, 37.5847758043213],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_dd633cebde52e1d0c7a0a9b0179fee95 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_5f873d1f217d8425c5a6cc2f42b9407e = $(`<div id="html_5f873d1f217d8425c5a6cc2f42b9407e" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_042<br>Реальный уровень: 73.0%<br>Вывоз: Да</div>`)[0];
+                popup_dd633cebde52e1d0c7a0a9b0179fee95.setContent(html_5f873d1f217d8425c5a6cc2f42b9407e);
+            
+        
+
+        circle_marker_ae9dcc695460f2e3c81058f66b7652b5.bindPopup(popup_dd633cebde52e1d0c7a0a9b0179fee95)
+        ;
+
+        
+    
+    
+            var circle_marker_eafd037d52f6a3cfdbf6afa2c5873811 = L.circleMarker(
+                [55.71872522802021, 37.57051914615178],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_aaf0507c6cef32f75037ec81d7ca9d70 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_8b1ce76f489fcfda3a775889f3a961b5 = $(`<div id="html_8b1ce76f489fcfda3a775889f3a961b5" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_043<br>Реальный уровень: 74.9%<br>Вывоз: Да</div>`)[0];
+                popup_aaf0507c6cef32f75037ec81d7ca9d70.setContent(html_8b1ce76f489fcfda3a775889f3a961b5);
+            
+        
+
+        circle_marker_eafd037d52f6a3cfdbf6afa2c5873811.bindPopup(popup_aaf0507c6cef32f75037ec81d7ca9d70)
+        ;
+
+        
+    
+    
+            var circle_marker_3c8ab7a6bd2ffaa4eba7faf0cf161b63 = L.circleMarker(
+                [55.717107142865714, 37.5971426785279],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_2cb14dfd6ccf3ab451885ee033f6af43 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_4f64dd8e230c0d527a9673cd8a70c2b4 = $(`<div id="html_4f64dd8e230c0d527a9673cd8a70c2b4" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_044<br>Реальный уровень: 71.1%<br>Вывоз: Да</div>`)[0];
+                popup_2cb14dfd6ccf3ab451885ee033f6af43.setContent(html_4f64dd8e230c0d527a9673cd8a70c2b4);
+            
+        
+
+        circle_marker_3c8ab7a6bd2ffaa4eba7faf0cf161b63.bindPopup(popup_2cb14dfd6ccf3ab451885ee033f6af43)
+        ;
+
+        
+    
+    
+            var circle_marker_5bb124a48fc4a7f209040691f1196a5a = L.circleMarker(
+                [55.72014130085199, 37.5580610643627],
+                {"bubblingMouseEvents": true, "color": "orange", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.4, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5, "stroke": true, "weight": 1}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_fe638e4b08f085b24a39280d2675b4b9 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_e3a866da6442531c4d89e704d54c4f53 = $(`<div id="html_e3a866da6442531c4d89e704d54c4f53" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_045<br>Реальный уровень: 69.9%<br>Вывоз: Нет</div>`)[0];
+                popup_fe638e4b08f085b24a39280d2675b4b9.setContent(html_e3a866da6442531c4d89e704d54c4f53);
+            
+        
+
+        circle_marker_5bb124a48fc4a7f209040691f1196a5a.bindPopup(popup_fe638e4b08f085b24a39280d2675b4b9)
+        ;
+
+        
+    
+    
+            var circle_marker_d5476cf9eca2aa6e2133ab9da02d21e4 = L.circleMarker(
+                [55.73185239168468, 37.56478168429189],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_aa5f81307e1816b3173a952f66caee99 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_268a5267cec83076a8a6337bac987f43 = $(`<div id="html_268a5267cec83076a8a6337bac987f43" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_046<br>Реальный уровень: 73.0%<br>Вывоз: Да</div>`)[0];
+                popup_aa5f81307e1816b3173a952f66caee99.setContent(html_268a5267cec83076a8a6337bac987f43);
+            
+        
+
+        circle_marker_d5476cf9eca2aa6e2133ab9da02d21e4.bindPopup(popup_aa5f81307e1816b3173a952f66caee99)
+        ;
+
+        
+    
+    
+            var circle_marker_c0ec0d1790e38fbb9d775fdc68d79f04 = L.circleMarker(
+                [55.74050112065657, 37.59018360384496],
+                {"bubblingMouseEvents": true, "color": "orange", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.4, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5, "stroke": true, "weight": 1}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_1c1313e1590430b09c2c0c35b571115f = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_c8f162985c93977a0aa128b0e9704497 = $(`<div id="html_c8f162985c93977a0aa128b0e9704497" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_047<br>Реальный уровень: 69.7%<br>Вывоз: Нет</div>`)[0];
+                popup_1c1313e1590430b09c2c0c35b571115f.setContent(html_c8f162985c93977a0aa128b0e9704497);
+            
+        
+
+        circle_marker_c0ec0d1790e38fbb9d775fdc68d79f04.bindPopup(popup_1c1313e1590430b09c2c0c35b571115f)
+        ;
+
+        
+    
+    
+            var circle_marker_efb124862281bf32cf12c5a1430577e1 = L.circleMarker(
+                [55.72457784817546, 37.594164012945946],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_afa808a64f4b382a5928495fe49a21fa = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_f8b31baf0286e18b36df73fc1569d03b = $(`<div id="html_f8b31baf0286e18b36df73fc1569d03b" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_048<br>Реальный уровень: 75.4%<br>Вывоз: Да</div>`)[0];
+                popup_afa808a64f4b382a5928495fe49a21fa.setContent(html_f8b31baf0286e18b36df73fc1569d03b);
+            
+        
+
+        circle_marker_efb124862281bf32cf12c5a1430577e1.bindPopup(popup_afa808a64f4b382a5928495fe49a21fa)
+        ;
+
+        
+    
+    
+            var circle_marker_e75a72f953515b62674536678f085305 = L.circleMarker(
+                [55.73826040543074, 37.594804564996174],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_6d171269bf2c864196adda3f696e6686 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_02728160c0562acf8f6e6264189774f5 = $(`<div id="html_02728160c0562acf8f6e6264189774f5" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_049<br>Реальный уровень: 72.6%<br>Вывоз: Да</div>`)[0];
+                popup_6d171269bf2c864196adda3f696e6686.setContent(html_02728160c0562acf8f6e6264189774f5);
+            
+        
+
+        circle_marker_e75a72f953515b62674536678f085305.bindPopup(popup_6d171269bf2c864196adda3f696e6686)
+        ;
+
+        
+    
+    
+            var circle_marker_59d799aeb6f5955f72e887c7ef42a2d4 = L.circleMarker(
+                [55.7417389954541, 37.56360661246923],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 2}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_6083c0cb0aa13405490e8031d3ea0b96 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_aba9ba2ed4c15c76c207fb76dce6a7c5 = $(`<div id="html_aba9ba2ed4c15c76c207fb76dce6a7c5" style="width: 100.0%; height: 100.0%;">Бак ID: BIN_050<br>Реальный уровень: 73.8%<br>Вывоз: Да</div>`)[0];
+                popup_6083c0cb0aa13405490e8031d3ea0b96.setContent(html_aba9ba2ed4c15c76c207fb76dce6a7c5);
+            
+        
+
+        circle_marker_59d799aeb6f5955f72e887c7ef42a2d4.bindPopup(popup_6083c0cb0aa13405490e8031d3ea0b96)
+        ;
+
+        
+    
+    
+            var marker_fcc72b08cee25a90394b6d843149db4e = L.marker(
+                [55.7210934, 37.5444753],
+                {
+}
+            ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+            var icon_f69c80bd08dbc335aad8f478ddd9d114 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "black",
+  "iconColor": "white",
+  "icon": "truck",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_a4418829b3feee7c4bb55a66b0f51396 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_c82451ba5131a81b9ff73a854dab70e1 = $(`<div id="html_c82451ba5131a81b9ff73a854dab70e1" style="width: 100.0%; height: 100.0%;"><b>ДЕПО / СТАРТ</b></div>`)[0];
+                popup_a4418829b3feee7c4bb55a66b0f51396.setContent(html_c82451ba5131a81b9ff73a854dab70e1);
+            
+        
+
+        marker_fcc72b08cee25a90394b6d843149db4e.bindPopup(popup_a4418829b3feee7c4bb55a66b0f51396)
+        ;
+
+        
+    
+    
+                marker_fcc72b08cee25a90394b6d843149db4e.setIcon(icon_f69c80bd08dbc335aad8f478ddd9d114);
+            
+    
+            ant_path_85f54700a95d034f847268da8e7b5493 = L.polyline.antPath(
+              [[55.7210934, 37.5444753], [55.7219588, 37.5429688], [55.718432, 37.543615], [55.717968, 37.5439088], [55.7137954, 37.5491654], [55.7149994, 37.5513337], [55.7150625, 37.5514472], [55.7144044, 37.5525963], [55.7131809, 37.5504112], [55.7124769, 37.569423], [55.7142244, 37.5753938], [55.7154017, 37.5775045], [55.7155196, 37.5774121], [55.7179198, 37.5719649], [55.7180194, 37.5715889], [55.7183321, 37.5707137], [55.7184312, 37.5703953], [55.7186273, 37.5706526], [55.7221158, 37.5753956], [55.7219983, 37.5756671], [55.7200826, 37.5801055], [55.7189175, 37.5827717], [55.7188559, 37.5829313], [55.7190725, 37.5832027], [55.7212604, 37.5856854], [55.7214827, 37.5859128], [55.7259182, 37.5905743], [55.7309988, 37.5943391], [55.7313406, 37.594614], [55.7341946, 37.5973786], [55.7347621, 37.5980659], [55.7349063, 37.598033], [55.7363644, 37.5950069], [55.7369246, 37.5954478], [55.7370235, 37.5955202], [55.7371435, 37.5954569], [55.737324, 37.5951147], [55.7381029, 37.5953942], [55.7388381, 37.5958332], [55.7390842, 37.5959946], [55.7393628, 37.5961618], [55.7395579, 37.596291], [55.7404246, 37.5972912], [55.7417623, 37.5940728], [55.7431445, 37.5901064], [55.7435991, 37.5907357], [55.7439073, 37.5911213], [55.7440248, 37.5903507], [55.7437038, 37.5901718], [55.7440535, 37.5884916], [55.7441024, 37.5874302], [55.7423942, 37.5885832], [55.740817, 37.5918652], [55.7407473, 37.591662], [55.7402875, 37.5903191], [55.7400045, 37.5895687], [55.7386422, 37.5863192], [55.7385754, 37.5860447], [55.7379767, 37.5846793], [55.7374538, 37.5835244], [55.7373194, 37.5825758], [55.7372672, 37.5816993], [55.7373053, 37.5799926], [55.7387601, 37.5802592], [55.7388801, 37.5788973], [55.7389941, 37.577584], [55.739139, 37.5763168], [55.7394382, 37.5764291], [55.7394961, 37.5758173], [55.7396474, 37.5743373], [55.7394064, 37.57269], [55.7396159, 37.5711021], [55.7396423, 37.5709342], [55.7374367, 37.5688656], [55.7315947, 37.558606], [55.7302781, 37.5564803], [55.7302012, 37.556596], [55.7315543, 37.5587879], [55.7301977, 37.5631216], [55.7313424, 37.5655498], [55.7331696, 37.5656341], [55.7341072, 37.5639762], [55.7373669, 37.5690101], [55.7396159, 37.5711021], [55.7441144, 37.574915], [55.7445268, 37.5757361], [55.7454118, 37.5763421], [55.7454994, 37.5770756], [55.7457608, 37.5801177], [55.7453485, 37.5826808], [55.7453584, 37.5829304], [55.7438528, 37.5835959], [55.7438198, 37.5836103], [55.7437786, 37.5834017], [55.7429676, 37.5793365], [55.7411133, 37.578633], [55.7408537, 37.5799066], [55.7405786, 37.5810778], [55.7406603, 37.5821688], [55.7407625, 37.58319], [55.7409056, 37.584496], [55.7405415, 37.5848709], [55.7389331, 37.5857332], [55.7388916, 37.5857596], [55.7385754, 37.5860447], [55.7385078, 37.5861203], [55.7381749, 37.586798], [55.7380034, 37.5871966], [55.7369805, 37.5897849], [55.7368817, 37.5896588], [55.7353448, 37.5876898], [55.733966, 37.5898666], [55.7326811, 37.5917465], [55.7323519, 37.5922827], [55.7319842, 37.5919893], [55.7316112, 37.5915526], [55.7288822, 37.5844815], [55.7289668, 37.5841473], [55.7288847, 37.5839273], [55.728615, 37.5839575], [55.7268745, 37.581574], [55.7258415, 37.5801184], [55.7257502, 37.5795798], [55.7256318, 37.5794146], [55.7263041, 37.577757], [55.7237635, 37.5723287], [55.7235738, 37.5719257], [55.7230504, 37.5707768], [55.7240922, 37.5692404], [55.7228463, 37.5664513], [55.7247406, 37.5639858], [55.7235869, 37.5614723], [55.723166, 37.5605122], [55.7218928, 37.5589043], [55.7228507, 37.5556305], [55.7229031, 37.5554946], [55.7259694, 37.5506925], [55.7274913, 37.5493329], [55.7276138, 37.5492436], [55.7275676, 37.5490127], [55.7267796, 37.5468608], [55.7267252, 37.5467555], [55.7258935, 37.5454979], [55.7219588, 37.5429688], [55.7210934, 37.5444753]],
+              {
+  "stroke": true,
+  "color": "green",
+  "weight": 4,
+  "opacity": 0.8,
+  "lineCap": "round",
+  "lineJoin": "round",
+  "dashArray": [
+10,
+20,
+],
+  "dashOffset": null,
+  "fill": false,
+  "fillColor": "green",
+  "fillOpacity": 0.2,
+  "fillRule": "evenodd",
+  "bubblingMouseEvents": true,
+  "smoothFactor": 1.0,
+  "noClip": false,
+  "paused": false,
+  "reverse": false,
+  "hardwareAcceleration": false,
+  "delay": 1200,
+  "pulseColor": "#FFFFFF",
+}
+        ).addTo(map_00494c17520cd3c95ca21d9627fee383);
+        
+    
+        var popup_561e6ccb26515c8d134bb147761f5f5a = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_971407260a9abdb3fc0cc739fa93f3bd = $(`<div id="html_971407260a9abdb3fc0cc739fa93f3bd" style="width: 100.0%; height: 100.0%;">Маршрут мусоровоза</div>`)[0];
+                popup_561e6ccb26515c8d134bb147761f5f5a.setContent(html_971407260a9abdb3fc0cc739fa93f3bd);
+            
+        
+
+        ant_path_85f54700a95d034f847268da8e7b5493.bindPopup(popup_561e6ccb26515c8d134bb147761f5f5a)
+        ;
+
+        
+    
+</script>
+</html>

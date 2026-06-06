@@ -1,0 +1,48 @@
+sequenceDiagram
+    autonumber
+    
+    %% Описание линий жизни (Lifelines)
+    participant Simulator as Simulator (simulator.py)
+    participant GraphBuilder as GraphBuilder (graph_builder.py)
+    participant VRPSolver as VRPSolver (vrp_solver.py)
+    participant ORToolsEngine as ORToolsEngine (Google OR-Tools)
+    participant Visualizer as Visualizer (visualizer.py)
+
+    Note over Simulator: Шаг симуляции временного ряда t
+    
+    %% Шаг 1: Чтение исторических данных
+    Simulator->>Simulator: pandas.read_csv("waste_data.csv")
+    
+    %% Шаг 2: Цикл прогнозирования
+    rect rgb(245, 252, 245)
+        Note over Simulator: Итерация по 50 IoT-датчикам
+        Simulator->>Simulator: predict_fill_level() [Прогноз OLS на 24ч]
+    end
+    
+    %% Шаг 3: Маркировка активных
+    Note over Simulator: Отбор баков с заполнением >= 70% (V_active)
+    
+    %% Шаги 4-5: Привязка координат
+    Simulator->>GraphBuilder: snap_coordinates_to_graph(V_active_coords)
+    Note over GraphBuilder: Поиск в khamovniki_drive.graphml
+    GraphBuilder-->>Simulator: Массив Node_ID
+    
+    %% Шаги 6-7: Решение VRP
+    Simulator->>VRPSolver: solve_vrp(G, active_nodes, hour, is_weekend)
+    Note over VRPSolver: Извлечение G_scc & Dijkstra (travel_time с K_traffic)
+    Note over VRPSolver: Расчет асимметричной матрицы затрат N x N
+    
+    %% Шаги 8-9: Вызов Google OR-Tools
+    VRPSolver->>ORToolsEngine: pywrapcp.RoutingModel(n, 1, depot)
+    Note over ORToolsEngine: Поиск Guided Local Search (таймаут 5 сек)
+    ORToolsEngine-->>VRPSolver: Индексы оптимального обхода
+    
+    %% Шаг 10: Возврат пути в симулятор
+    Note over VRPSolver: Преобразование в путь route_nodes
+    VRPSolver-->>Simulator: route_nodes
+    Note over Simulator: Обнуление заполненности обслуженных контейнеров
+    
+    %% Шаг 11: Визуализация результатов
+    Simulator->>Visualizer: Наложение маршрута на OSM
+    Note over Visualizer: Генерация Folium карты
+    Visualizer-->>Simulator: route_map.html сохранен на диск
