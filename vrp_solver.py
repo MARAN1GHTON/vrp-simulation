@@ -5,38 +5,38 @@ from ortools.constraint_solver import pywrapcp
 
 def calculate_travel_time(length, highway_type, hour, is_weekend):
     """
-    Calculates the travel time for a road segment in seconds.
-    - length: distance in meters
-    - highway_type: OSM highway road type (can be a string or list of strings)
-    - hour: hour of the day (0-23)
-    - is_weekend: bool indicating if it's weekend
+    Рассчитывает время в пути для сегмента дороги в секундах.
+    - length: расстояние в метрах
+    - highway_type: тип дороги OSM (может быть строкой или списком строк)
+    - hour: час дня (0-23)
+    - is_weekend: логическое значение, указывающее, является ли день выходным
     """
     if isinstance(highway_type, list):
         is_primary_secondary = any(h in ['primary', 'secondary'] for h in highway_type)
     else:
         is_primary_secondary = (highway_type in ['primary', 'secondary'])
 
-    # Base speed (V_base) in km/h
+    # Базовая скорость (V_base) в км/ч
     if is_primary_secondary:
         v_base = 50.0
     else:
         v_base = 20.0
 
-    # Traffic coefficient (K_traffic)
+    # Коэффициент трафика (K_traffic)
     if hour >= 23 or hour < 6:
-        # Night time (23:00 - 06:00)
+        # Ночное время (23:00 - 06:00)
         k_traffic = 1.0
     elif not is_weekend and ((8 <= hour < 10) or (17 <= hour < 19)):
-        # Weekday peak hours
+        # Часы пик в будние дни
         if is_primary_secondary:
             k_traffic = 0.15
         else:
             k_traffic = 0.7
     else:
-        # Daytime off-peak and weekends
+        # Дневное время вне пиковых нагрузок и выходные
         k_traffic = 0.6
 
-    # Convert speed from km/h to m/s
+    # Перевод скорости из км/ч в м/с
     speed_mps = (v_base * k_traffic) / 3.6
     if speed_mps <= 0:
         speed_mps = 20.0 / 3.6
@@ -46,39 +46,39 @@ def calculate_travel_time(length, highway_type, hour, is_weekend):
 
 def solve_vrp(G, df):
     """
-    Solves the Vehicle Routing Problem for waste collection using Google OR-Tools.
-    - Extracts the largest strongly connected component (SCC) to avoid isolated nodes.
-    - Filters bins < 40% fill level.
-    - Maps bins to graph nodes within the SCC.
-    - Selects extreme node as depot based on min degree.
-    - Builds an asymmetric travel time matrix using single-source Dijkstra.
-    - Solves the ATSP using OR-Tools.
-    Returns: (route_node_ids, total_travel_time_seconds)
+    Решает задачу маршрутизации транспортных средств (VRP) для сбора мусора с использованием Google OR-Tools.
+    - Извлекает наибольшую компоненту сильной связности (SCC), чтобы избежать изолированных узлов.
+    - Отфильтровывает баки с уровнем заполнения < 40%.
+    - Привязывает баки к узлам графа внутри SCC.
+    - Выбирает крайний узел в качестве депо на основе минимальной степени.
+    - Строит асимметричную матрицу времени в пути с помощью алгоритма Дейкстры.
+    - Решает ATSP с использованием OR-Tools.
+    Возвращает: (route_node_ids, total_travel_time_seconds)
     """
-    # 1. Extract the largest strongly connected component
+    # 1. Извлечение наибольшей компоненты сильной связности
     if G.is_directed():
         scc = max(nx.strongly_connected_components(G), key=len)
     else:
         scc = max(nx.connected_components(G), key=len)
     G_scc = G.subgraph(scc).copy()
     
-    # 2. Filter out bins that are less than 40% full
+    # 2. Отфильтровываем баки, которые заполнены менее чем на 40%
     df_filtered = df[df['Fill_Level_Percent'] >= 40].copy()
     
     if df_filtered.empty:
         return [], 0.0
         
-    # 3. Map coordinates to graph nodes (only in the SCC)
+    # 3. Привязка координат к узлам графа (только в SCC)
     from graph_builder import snap_coordinates_to_graph
     bin_nodes = snap_coordinates_to_graph(G_scc, df_filtered)
     
-    # 4. Choose an extreme node as virtual Depot from the SCC
+    # 4. Выбор крайнего узла в качестве виртуального Депо из SCC
     degrees = dict(G_scc.degree())
     if not degrees:
         return [], 0.0
     depot = min(degrees.keys(), key=lambda n: (degrees[n], str(n)))
     
-    # Extract temporal context from df
+    # Извлечение временного контекста из df
     hour = 12
     weekday = 0
     is_weekend = False
@@ -92,7 +92,7 @@ def solve_vrp(G, df):
         weekday = ts.weekday()
         is_weekend = (weekday >= 5)
 
-    # 4b. Dynamic weight calculation: set travel_time attribute on G_scc edges
+    # 4b. Динамический расчет весов: установка атрибута travel_time на ребрах G_scc
     if G_scc.is_multigraph():
         for u, v, key, data in G_scc.edges(keys=True, data=True):
             length = data.get('length', 0.0)
@@ -106,7 +106,7 @@ def solve_vrp(G, df):
             t_time = calculate_travel_time(length, highway_type, hour, is_weekend)
             G_scc[u][v]['travel_time'] = t_time
 
-    # 5. Build directed asymmetric travel time matrix and paths using Dijkstra
+    # 5. Построение ориентированной асимметричной матрицы времени в пути и путей с помощью алгоритма Дейкстры
     nodes_to_visit = list(set([depot] + list(bin_nodes)))
     n = len(nodes_to_visit)
     
@@ -115,7 +115,7 @@ def solve_vrp(G, df):
         
     node_to_idx = {node: i for i, node in enumerate(nodes_to_visit)}
     
-    # Initialize matrix with large times
+    # Инициализация матрицы большими временами
     INF = int(1e9)
     time_matrix = [[INF] * n for _ in range(n)]
     path_matrix = [[[] for _ in range(n)] for _ in range(n)]
@@ -124,13 +124,13 @@ def solve_vrp(G, df):
         lengths, paths = nx.single_source_dijkstra(G_scc, u, weight='travel_time')
         for j, v in enumerate(nodes_to_visit):
             if v in lengths:
-                # OR-Tools expects integer costs
+                # OR-Tools ожидает целочисленные затраты
                 time_matrix[i][j] = int(round(lengths[v]))
                 path_matrix[i][j] = paths[v]
             if i == j:
                 time_matrix[i][j] = 0
                 
-    # 6. Solve VRP with OR-Tools
+    # 6. Решение VRP с помощью OR-Tools
     depot_idx = node_to_idx[depot]
     
     manager = pywrapcp.RoutingIndexManager(n, 1, depot_idx)
@@ -144,21 +144,21 @@ def solve_vrp(G, df):
     transit_callback_index = routing.RegisterTransitCallback(time_callback)
     routing.SetArcCostEvaluatorOfAllVehicles(transit_callback_index)
     
-    # Setup search parameters
+    # Настройка параметров поиска
     search_parameters = pywrapcp.DefaultRoutingSearchParameters()
     search_parameters.first_solution_strategy = (
         routing_enums_pb2.FirstSolutionStrategy.PATH_CHEAPEST_ARC)
     search_parameters.local_search_metaheuristic = (
         routing_enums_pb2.LocalSearchMetaheuristic.GUIDED_LOCAL_SEARCH)
-    search_parameters.time_limit.seconds = 5 # Add a time limit for safety
+    search_parameters.time_limit.seconds = 5 # Добавляем лимит времени для безопасности
     
-    # Solve
+    # Решение
     solution = routing.SolveWithParameters(search_parameters)
     
     if not solution:
         return [], 0.0
         
-    # 7. Reconstruct the full path
+    # 7. Восстановление полного пути
     full_path = []
     total_time = 0.0
     
@@ -172,7 +172,7 @@ def solve_vrp(G, df):
         
         path_uv = path_matrix[u_idx][v_idx]
         if not path_uv:
-            # Should not happen since we took SCC, but as a fallback:
+            # Этого не должно случиться, так как мы взяли SCC, но в качестве резервного варианта:
             continue
             
         if not full_path:
@@ -180,12 +180,12 @@ def solve_vrp(G, df):
         else:
             full_path.extend(path_uv[1:])
             
-        # Re-calculate actual exact float travel time using G_scc
+        # Пересчет фактического точного времени в пути с плавающей запятой с использованием G_scc
         for k in range(len(path_uv)-1):
             n1 = path_uv[k]
             n2 = path_uv[k+1]
             if G_scc.is_multigraph():
-                # Find min travel_time edge
+                # Поиск ребра с минимальным временем в пути
                 min_w = min([G_scc[n1][n2][key]['travel_time'] for key in G_scc[n1][n2]])
                 total_time += min_w
             else:
@@ -201,21 +201,21 @@ if __name__ == "__main__":
     csv_file = "waste_data.csv"
     
     if os.path.exists(graph_file) and os.path.exists(csv_file):
-        print("Loading graph...")
+        print("Загрузка графа...")
         G = ox.load_graphml(graph_file)
         
-        print("Loading data...")
+        print("Загрузка данных...")
         df = pd.read_csv(csv_file)
         
         if 'Timestamp' in df.columns:
             latest_time = df['Timestamp'].max()
             df = df[df['Timestamp'] == latest_time].copy()
-            print(f"Filtered for latest timestamp: {latest_time}")
+            print(f"Отфильтровано по последней временной метке: {latest_time}")
             
-        print("Solving VRP...")
+        print("Решение VRP...")
         route, travel_time = solve_vrp(G, df)
         
-        # Calculate physical distance along the route
+        # Вычисление физического расстояния по маршруту
         total_distance = 0.0
         for k in range(len(route)-1):
             n1 = route[k]
@@ -226,13 +226,13 @@ if __name__ == "__main__":
             else:
                 total_distance += G[n1][n2]['length']
                 
-        print(f"Found optimal route with {len(route)} node hops.")
-        print(f"Total distance: {total_distance:.2f} meters.")
+        print(f"Найден оптимальный маршрут с {len(route)} узлами.")
+        print(f"Общее расстояние: {total_distance:.2f} метров.")
         
-        # Format travel time
+        # Форматирование времени в пути
         minutes = int(travel_time // 60)
         seconds = int(round(travel_time % 60))
-        print(f"Estimated travel time: {travel_time:.2f} seconds ({minutes} min {seconds} sec).")
+        print(f"Расчетное время в пути: {travel_time:.2f} секунд ({minutes} мин {seconds} сек).")
     else:
-        print("Required files not found.")
+        print("Необходимые файлы не найдены.")
 

@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1700" width="100%" height="100%" style="background-color: #ffffff; font-family: system-ui, -apple-system, sans-serif;">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#64748b" />
+    </marker>
+  </defs>
+  <!-- Block 1: Oval -->
+  <rect x="300.0" y="25.0" width="200" height="50" rx="25.0" ry="25.0" fill="#f0fdf4" stroke="#16a34a" stroke-width="2" />
+  <text x="400" y="54.0" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="bold">Начало шага симуляции t</text>
+  <line x1="400" y1="75" x2="400" y2="105" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <!-- Block 2: Rectangle -->
+  <rect x="270.0" y="105.0" width="260" height="70" rx="4" ry="4" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+  <text x="400" y="136.5" text-anchor="middle" fill="#0f172a" font-size="12">Чтение накопленной истории из</text>
+  <text x="400" y="151.5" text-anchor="middle" fill="#0f172a" font-size="12">waste_data.csv</text>
+  <line x1="400" y1="175" x2="400" y2="200" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <!-- Block 3: Hexagon (Cycle) -->
+  <polygon points="295.0,200.0 505.0,200.0 520.0,230 505.0,260.0 295.0,260.0 280.0,230" fill="#f0fdfa" stroke="#0d9488" stroke-width="2" />
+  <text x="400" y="234.0" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="600">Цикл по контейнерам i = 1 ... M</text>
+  <line x1="400" y1="260" x2="400" y2="285" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <!-- Block 4: Rectangle -->
+  <rect x="270.0" y="285.0" width="260" height="70" rx="4" ry="4" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+  <text x="400" y="324.0" text-anchor="middle" fill="#0f172a" font-size="12">Добавление объема отходов за шаг Δt</text>
+  <line x1="400" y1="355" x2="400" y2="370" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <!-- Block 5: Diamond -->
+  <polygon points="400,370.0 510.0,420 400,470.0 290.0,420" fill="#fffbeb" stroke="#d97706" stroke-width="2" />
+  <text x="400" y="424.0" text-anchor="middle" fill="#0f172a" font-size="11">Текущее заполнение >= 100%?</text>
+  <line x1="510" y1="420" x2="515" y2="420" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="520" y="415" text-anchor="start" fill="#d97706" font-size="11" font-weight="bold">Да</text>
+  <!-- Block 5a: Rectangle -->
+  <rect x="530.0" y="385.0" width="240" height="70" rx="4" ry="4" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+  <text x="650" y="416.5" text-anchor="middle" fill="#0f172a" font-size="12">Начисление штрафных часов</text>
+  <text x="650" y="431.5" text-anchor="middle" fill="#0f172a" font-size="12">переполнения площадки</text>
+  <polyline points="770,420 820,420 820,230 520,230" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <polyline points="400,470 400,490 820,490 820,230" fill="none" stroke="#64748b" stroke-width="2" />
+  <text x="410" y="485" text-anchor="start" fill="#d97706" font-size="11" font-weight="bold">Нет</text>
+  <polyline points="280,230 150,230 150,510 400,510" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <!-- Block 6: Diamond -->
+  <polygon points="400,530.0 510.0,580 400,630.0 290.0,580" fill="#fffbeb" stroke="#d97706" stroke-width="2" />
+  <text x="400" y="584.0" text-anchor="middle" fill="#0f172a" font-size="11">Текущее время = 06:00?</text>
+  <line x1="510" y1="580" x2="520" y2="580" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="525" y="575" text-anchor="start" fill="#d97706" font-size="11" font-weight="bold">Нет</text>
+  <!-- Block 6a: Rectangle -->
+  <rect x="530.0" y="545.0" width="240" height="70" rx="4" ry="4" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+  <text x="650" y="576.5" text-anchor="middle" fill="#0f172a" font-size="12">Сохранение стабильного состояния в</text>
+  <text x="650" y="591.5" text-anchor="middle" fill="#0f172a" font-size="12">историю</text>
+  <polyline points="770,580 850,580 850,1580 500,1580" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <line x1="400" y1="630" x2="400" y2="665" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="410" y="650" text-anchor="start" fill="#d97706" font-size="11" font-weight="bold">Да</text>
+  <!-- Block 7: Subroutine -->
+  <rect x="270.0" y="665.0" width="260" height="70" rx="2" fill="#faf5ff" stroke="#9333ea" stroke-width="2" />
+  <line x1="280.0" y1="665.0" x2="280.0" y2="735.0" stroke="#9333ea" stroke-width="2" />
+  <line x1="520.0" y1="665.0" x2="520.0" y2="735.0" stroke="#9333ea" stroke-width="2" />
+  <text x="400" y="696.5" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="600">Вызов подпрограммы</text>
+  <text x="400" y="711.5" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="600">predict_fill_level</text>
+  <line x1="400" y1="735" x2="400" y2="755" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <!-- Block 7.5: Rectangle -->
+  <rect x="260.0" y="755.0" width="280" height="70" rx="4" ry="4" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+  <text x="400" y="779.0" text-anchor="middle" fill="#0f172a" font-size="12">Вычисление индивидуальных</text>
+  <text x="400" y="794.0" text-anchor="middle" fill="#0f172a" font-size="12">параметров OLS-регрессии по</text>
+  <text x="400" y="809.0" text-anchor="middle" fill="#0f172a" font-size="12">текущему циклу накопления</text>
+  <line x1="400" y1="825" x2="400" y2="850" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <!-- Block 8: Diamond -->
+  <polygon points="400,850.0 510.0,900 400,950.0 290.0,900" fill="#fffbeb" stroke="#d97706" stroke-width="2" />
+  <text x="400" y="897.0" text-anchor="middle" fill="#0f172a" font-size="11">Условие: L_curr >= 70% ИЛИ L_pred</text>
+  <text x="400" y="911.0" text-anchor="middle" fill="#0f172a" font-size="11">>= 90%?</text>
+  <line x1="510" y1="900" x2="520" y2="900" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="525" y="895" text-anchor="start" fill="#d97706" font-size="11" font-weight="bold">Нет</text>
+  <!-- Block 8a: Rectangle -->
+  <rect x="530.0" y="865.0" width="240" height="70" rx="4" ry="4" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+  <text x="650" y="896.5" text-anchor="middle" fill="#0f172a" font-size="12">Исключить контейнер из плана</text>
+  <text x="650" y="911.5" text-anchor="middle" fill="#0f172a" font-size="12">обслуживания на текущие сутки</text>
+  <polyline points="770,900 790,900 790,1045 400,1045" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <line x1="400" y1="950" x2="400" y2="955" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="410" y="962" text-anchor="start" fill="#d97706" font-size="11" font-weight="bold">Да</text>
+  <!-- Block 8b: Rectangle -->
+  <rect x="270.0" y="955.0" width="260" height="70" rx="4" ry="4" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+  <text x="400" y="986.5" text-anchor="middle" fill="#0f172a" font-size="12">Добавить ID контейнера во множество</text>
+  <text x="400" y="1001.5" text-anchor="middle" fill="#0f172a" font-size="12">активных вершин V_active</text>
+  <line x1="400" y1="1025" x2="400" y2="1065" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <!-- Block 9: Rectangle -->
+  <rect x="270.0" y="1065.0" width="260" height="70" rx="4" ry="4" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+  <text x="400" y="1096.5" text-anchor="middle" fill="#0f172a" font-size="12">Выделение сильно связных компонент</text>
+  <text x="400" y="1111.5" text-anchor="middle" fill="#0f172a" font-size="12">(SCC) дорожного графа Хамовников</text>
+  <line x1="400" y1="1135" x2="400" y2="1155" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <!-- Block 10: Rectangle -->
+  <rect x="260.0" y="1155.0" width="280" height="70" rx="4" ry="4" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+  <text x="400" y="1171.5" text-anchor="middle" fill="#0f172a" font-size="12">Многократный запуск алгоритма</text>
+  <text x="400" y="1186.5" text-anchor="middle" fill="#0f172a" font-size="12">Дейкстры для формирования</text>
+  <text x="400" y="1201.5" text-anchor="middle" fill="#0f172a" font-size="12">асимметричной матрицы временных</text>
+  <text x="400" y="1216.5" text-anchor="middle" fill="#0f172a" font-size="12">стоимостей N x N</text>
+  <line x1="400" y1="1225" x2="400" y2="1255" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <!-- Block 11: Rectangle -->
+  <rect x="260.0" y="1255.0" width="280" height="80" rx="4" ry="4" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+  <text x="400" y="1284.0" text-anchor="middle" fill="#0f172a" font-size="12">Инициализация модели ATSP в Google</text>
+  <text x="400" y="1299.0" text-anchor="middle" fill="#0f172a" font-size="12">OR-Tools и запуск Guided Local</text>
+  <text x="400" y="1314.0" text-anchor="middle" fill="#0f172a" font-size="12">Search с функцией штрафования дуг</text>
+  <line x1="400" y1="1335" x2="400" y2="1365" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <!-- Block 12: Rectangle -->
+  <rect x="260.0" y="1365.0" width="280" height="70" rx="4" ry="4" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+  <text x="400" y="1389.0" text-anchor="middle" fill="#0f172a" font-size="12">Генерация последовательности</text>
+  <text x="400" y="1404.0" text-anchor="middle" fill="#0f172a" font-size="12">Node_ID, обнуление уровней</text>
+  <text x="400" y="1419.0" text-anchor="middle" fill="#0f172a" font-size="12">заполнения вывезенных баков до 0%</text>
+  <line x1="400" y1="1435" x2="400" y2="1455" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <!-- Block 13: Rectangle -->
+  <rect x="270.0" y="1455.0" width="260" height="70" rx="4" ry="4" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+  <text x="400" y="1486.5" text-anchor="middle" fill="#0f172a" font-size="12">Экспорт ГИС-карт (Folium) и</text>
+  <text x="400" y="1501.5" text-anchor="middle" fill="#0f172a" font-size="12">аналитических графиков (Matplotlib)</text>
+  <line x1="400" y1="1525" x2="400" y2="1555" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+  <!-- Block 14: Oval -->
+  <rect x="300.0" y="1555.0" width="200" height="50" rx="25.0" ry="25.0" fill="#f0fdf4" stroke="#16a34a" stroke-width="2" />
+  <text x="400" y="1584.0" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="bold">Конец шага симуляции</text>
+</svg>

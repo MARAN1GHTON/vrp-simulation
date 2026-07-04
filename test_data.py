@@ -5,8 +5,8 @@ from data_generator import generate_waste_data
 class TestWasteDataGeneration(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        # Генерируем небольшую выборку для ускорения тестов
-        cls.df = generate_waste_data(num_bins=10, days=7)
+        # Генерируем выборку по всем 50 бакам для соответствия спецификации (Таблица 4.2)
+        cls.df = generate_waste_data(num_bins=50, days=7)
 
     def test_fill_level_range(self):
         """Значения Fill_Level_Percent строго в диапазоне 0-100."""
@@ -20,9 +20,10 @@ class TestWasteDataGeneration(unittest.TestCase):
         
         # В формате Tidy Data каждая переменная является столбцом, а каждое наблюдение - строкой.
         # Количество строк должно быть равно num_bins * количество временных меток.
-        # freq = '2h' -> 12 меток в день. За 7 дней = 84 + 1 (начальная и конечная метка) = 85.
-        # Итого = 10 * 85 = 850 строк.
-        self.assertEqual(len(self.df), 850)
+        # Для 50 баков (согласно спецификации) и freq = '2h' (12 меток в день):
+        # За 7 дней = 84 + 1 (начальная и конечная метка) = 85 временных меток.
+        # Итого = 50 * 85 = 4250 строк.
+        self.assertEqual(len(self.df), 4250)
 
     def test_no_missing_values(self):
         """Отсутствие пропусков (NaN) в сгенерированном датасете."""
